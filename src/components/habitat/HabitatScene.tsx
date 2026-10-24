@@ -346,7 +346,7 @@ function Habitat({ o }: { o: Outputs }) {
       ))}
 
       {/* corridor shutter between Power/Engineering block and the rest */}
-      <Shutter p={[-5.5 + 5.5, 0, 0]} rotY={Math.PI / 2} closed={o.shutters.corridorWest} width={COR - 0.3} />
+      <Shutter p={[0, 0, 0]} rotY={Math.PI / 2} closed={o.shutters.corridorWest} width={COR - 0.3} />
 
       {/* FIRE: power room + adjacent corridor */}
       {[[-1.8, -1.6], [1.8, -1.6], [-1.8, 1.6], [1.8, 1.6]].map(([dx, dz], i) => (
@@ -378,8 +378,8 @@ function Habitat({ o }: { o: Outputs }) {
       {[-9, -3, 3, 9].map((x, i) => (
         <Led key={"e" + i} p={[x, 0.25, -0.9]} color={o.generalAlarm ? "#ff2a1a" : "#ffd27a"} on={o.emergencyLights} blink={o.generalAlarm ? 1 : 0} light size={0.2} />
       ))}
-      {o.emergencyLights && ROOMS.map((r) => (
-        <pointLight key={"em" + r.id} position={[r.x, 2.5, r.z]} intensity={4} distance={6} color="#ffd9a0" />
+      {ROOMS.map((r) => (
+        <pointLight key={"em" + r.id} position={[r.x, 2.5, r.z]} intensity={o.emergencyLights ? 4 : 0} distance={6} color="#ffd9a0" />
       ))}
       {/* general alarm beacons on hull corners */}
       {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => (
