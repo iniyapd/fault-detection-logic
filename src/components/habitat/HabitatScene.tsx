@@ -10,7 +10,7 @@ const COR = 2.6;
 const WALL_H = 1.2;
 const WALL_T = 0.3;
 const DOOR = 1.5;
-const COLS = [-8.25, -2.75, 2.75, 8.25];
+const COLS = [-8.25, -2.75, 2.75, 8.25] as const;
 const TOP_Z = -(COR / 2 + ROOM_D / 2);
 const BOT_Z = COR / 2 + ROOM_D / 2;
 const HALF_W = ROOM_W * 2;
@@ -42,7 +42,7 @@ function useFloorTexture(repeatX: number, repeatY: number) {
     g.lineWidth = 4;
     g.strokeRect(2, 2, 124, 124);
     g.fillStyle = "#8c98a4";
-    for (const [x, y] of [[14, 14], [114, 14], [14, 114], [114, 114]]) {
+    for (const [x = 0, y = 0] of [[14, 14], [114, 14], [14, 114], [114, 114]]) {
       g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill();
     }
     const t = new THREE.CanvasTexture(c);
@@ -54,7 +54,7 @@ function useFloorTexture(repeatX: number, repeatY: number) {
   }, [repeatX, repeatY]);
 }
 
-function Box({ p, s, c, m = 0.4, r = 0.6, e }: { p: [number, number, number]; s: [number, number, number]; c: string; m?: number; r?: number; e?: string }) {
+function Box({ p, s, c, m = 0.4, r = 0.6, e }: { p: [number, number, number]; s: [number, number, number]; c: string; m?: number; r?: number; e?: string | undefined }) {
   return (
     <mesh position={p} castShadow receiveShadow>
       <boxGeometry args={s} />
@@ -230,7 +230,7 @@ function Furniture({ id, x, z, top }: { id: RoomId; x: number; z: number; top: b
       items.push(<Box key="u" p={[x, 0.5, z + s * 0.9]} s={[2.6, 1, 0.9]} c="#4d6a5a" m={0.6} />);
       break;
     case "storage":
-      [[-1.6, -1.2], [-0.6, -1.2], [-1.6, -0.2], [1.2, 0.8], [1.9, -0.6], [0.4, 1.4]].forEach(([dx, dz], i) =>
+      [[-1.6, -1.2], [-0.6, -1.2], [-1.6, -0.2], [1.2, 0.8], [1.9, -0.6], [0.4, 1.4]].forEach(([dx = 0, dz = 0], i) =>
         items.push(<Box key={"c" + i} p={[x + dx, 0.4, z + dz]} s={[0.85, 0.8, 0.85]} c={i % 2 ? "#a9814f" : "#8a6a42"} m={0.1} r={0.8} />),
       );
       items.push(<Cyl key="bar" p={[x + 1.8, 0.5, z + 2]} r={0.35} h={1} c="#3d6f8f" />);
@@ -349,7 +349,7 @@ function Habitat({ o }: { o: Outputs }) {
       <Shutter p={[0, 0, 0]} rotY={Math.PI / 2} closed={o.shutters.corridorWest} width={COR - 0.3} />
 
       {/* FIRE: power room + adjacent corridor */}
-      {[[-1.8, -1.6], [1.8, -1.6], [-1.8, 1.6], [1.8, 1.6]].map(([dx, dz], i) => (
+      {[[-1.8, -1.6], [1.8, -1.6], [-1.8, 1.6], [1.8, 1.6]].map(([dx = 0, dz = 0], i) => (
         <Led key={"f" + i} p={[COLS[0] + dx, 0.9, BOT_Z + dz]} color="#ff2a1a" on={o.fireLeds} blink={2.5} light={i < 2} size={0.22} />
       ))}
       {[-10, -7.5, -5].map((x, i) => (
@@ -357,13 +357,13 @@ function Habitat({ o }: { o: Outputs }) {
       ))}
 
       {/* PRESSURE: engineering amber + red */}
-      {[[-2, -2.2, "#ffaa1a"], [2, -2.2, "#ff3b2a"], [-2, 2.2, "#ff3b2a"], [2, 2.2, "#ffaa1a"]].map(([dx, dz, c], i) => (
+      {[[-2, -2.2, "#ffaa1a"], [2, -2.2, "#ff3b2a"], [-2, 2.2, "#ff3b2a"], [2, 2.2, "#ffaa1a"]].map(([dx = 0, dz = 0, c], i) => (
         <Led key={"p" + i} p={[COLS[1] + (dx as number), 1.0, BOT_Z + (dz as number)]} color={c as string} on={o.pressureLeds} blink={1.6} light={i === 0 || i === 3} size={0.22} />
       ))}
 
       {/* OXYGEN: life support + living quarters */}
-      {[[COLS[2], BOT_Z], [COLS[3], TOP_Z]].flatMap(([x, z], j) =>
-        [[-2, 0], [2, 0]].map(([dx], i) => (
+      {[[COLS[2], BOT_Z], [COLS[3], TOP_Z]].flatMap(([x = 0, z = 0], j) =>
+        [[-2, 0], [2, 0]].map(([dx = 0], i) => (
           <Led key={"o" + j + i} p={[x + dx, 1.0, z + (j ? 1.2 : -0.2)]} color="#ffb020" on={o.oxygenLeds} blink={1.2} light={i === 0} size={0.22} />
         )),
       )}
@@ -382,7 +382,7 @@ function Habitat({ o }: { o: Outputs }) {
         <pointLight key={"em" + r.id} position={[r.x, 2.5, r.z]} intensity={o.emergencyLights ? 4 : 0} distance={6} color="#ffd9a0" />
       ))}
       {/* general alarm beacons on hull corners */}
-      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => (
+      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx = 0, sz = 0], i) => (
         <Led key={"g" + i} p={[sx * (totalW / 2), WALL_H + 0.3, sz * (totalD / 2)]} color="#ff1a1a" on={o.generalAlarm} blink={1} size={0.32} />
       ))}
     </>
