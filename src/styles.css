@@ -132,13 +132,50 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+:root {
+  --sim-bg: oklch(0.27 0.025 245);
+  --sim-panel: oklch(0.22 0.03 245);
+  --sim-edge: oklch(0.5 0.07 245);
+  --sim-text: oklch(0.93 0.01 240);
+  --sim-dim: oklch(0.7 0.03 240);
+  --sim-alarm: oklch(0.63 0.25 27);
+  --sim-ok: oklch(0.8 0.15 170);
+  --sim-font: "JetBrains Mono", ui-monospace, monospace;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--sim-bg);
+    color: var(--sim-text);
+    font-family: var(--sim-font);
+    overflow: hidden;
   }
 }
+
+.sim-root { position: fixed; inset: 0; display: flex; background: var(--sim-bg); }
+.sim-map { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.sim-banner { height: 72px; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid var(--sim-edge); background: var(--sim-panel); text-align: center; padding: 0 1rem; }
+.sim-banner__text { color: var(--sim-alarm); font-weight: 800; font-size: clamp(1.4rem, 3vw, 2.4rem); letter-spacing: 0.08em; animation: sim-pulse 0.9s ease-in-out infinite; text-shadow: 0 0 18px oklch(0.63 0.25 27 / 0.6); }
+.sim-banner__title { color: var(--sim-dim); font-size: 0.85rem; letter-spacing: 0.12em; }
+.sim-canvas { flex: 1; min-height: 0; }
+.sim-panel { width: 230px; background: var(--sim-panel); border-left: 3px solid var(--sim-edge); padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.sim-panel__head { font-size: 0.8rem; letter-spacing: 0.2em; color: var(--sim-dim); margin-bottom: 0.3rem; }
+.sim-panel__status { margin-top: auto; font-size: 0.72rem; color: var(--sim-dim); }
+.fault-switch { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 0.25rem 0.5rem; align-items: center; text-align: left; padding: 0.65rem 0.75rem; border: 2px solid var(--sim-edge); border-radius: 6px; background: var(--sim-bg); color: var(--sim-text); cursor: pointer; transition: border-color .2s, background .2s; }
+.fault-switch[data-on="true"] { border-color: var(--sim-alarm); background: oklch(0.3 0.08 27); }
+.fault-switch__label { font-weight: 700; font-size: 0.82rem; }
+.fault-switch__track { grid-row: span 2; width: 46px; height: 24px; border-radius: 12px; background: oklch(0.4 0.02 245); position: relative; transition: background .2s; }
+.fault-switch[data-on="true"] .fault-switch__track { background: var(--sim-alarm); }
+.fault-switch__knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--sim-text); transition: transform .2s; }
+.fault-switch[data-on="true"] .fault-switch__knob { transform: translateX(22px); }
+.fault-switch__state { font-size: 0.7rem; color: var(--sim-ok); }
+.fault-switch[data-on="true"] .fault-switch__state { color: var(--sim-alarm); }
+.reset-btn { margin-top: 0.4rem; padding: 0.5rem; border: 2px solid var(--sim-edge); border-radius: 6px; background: transparent; color: var(--sim-text); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.1em; cursor: pointer; }
+.reset-btn:hover { background: var(--sim-edge); }
+.room-label { font-family: var(--sim-font); font-weight: 800; font-size: 11px; letter-spacing: 0.06em; white-space: nowrap; padding: 2px 6px; border-radius: 3px; background: oklch(0.2 0.03 245 / 0.85); color: var(--sim-text); border: 1px solid var(--sim-edge); }
+.room-label--alert { border-color: var(--sim-alarm); color: oklch(0.85 0.12 27); }
+@keyframes sim-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
